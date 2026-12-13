@@ -260,7 +260,8 @@ body{background:#fff}.app{display:block;height:auto}.main{overflow:visible}.no-p
 .ub-logo{position:fixed;top:max(12px,env(safe-area-inset-top));right:16px;width:52px;height:52px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #fff;box-shadow:0 6px 18px -6px rgba(20,16,40,.35);z-index:400;pointer-events:none}
 .page-head,.mp-top,.login-main{padding-right:72px}
 .topbar{padding-right:76px!important}
-@media (max-width:1000px){.ub-logo{width:44px;height:44px;top:max(10px,env(safe-area-inset-top));right:12px}.page-head{padding-right:0}}
+.main>.demo-banner{padding-right:76px} /* keep the Activate button clear of the fixed logo */
+@media (max-width:1000px){.ub-logo{width:44px;height:44px;top:max(10px,env(safe-area-inset-top));right:12px}.page-head{padding-right:0}.main>.demo-banner{padding-right:14px}}
 @media print{.ub-logo{display:none}}
 .login-credit{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .login-credit img{display:block;width:100%;max-width:300px;height:auto;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 10px 24px -14px rgba(0,0,0,.45)}
