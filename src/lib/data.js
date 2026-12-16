@@ -61,9 +61,9 @@ const SAMPLE_STATE = {
 
 const BLANK_STATE = {
   society: { name: 'New Housing Society', location: '', pmc: 'Akbar Jiwani & Associates', developer: '', regNo: '' },
-  terms: { ...DEFAULT_TERMS }, members: [], offers: [], payments: {}, meetings: [], log: [], stages: makeStages(0), documents: makeDocs(0), notices: [], plans: [],
+  terms: { ...DEFAULT_TERMS }, members: [], offers: [], payments: {}, meetings: [], log: [], stages: makeStages(0), documents: makeDocs(0), notices: [], plans: [], enquiries: [], salesProject: {},
 };
-const EXTRA_DEFAULTS = { offers: [], payments: {}, meetings: [], log: [], stages: makeStages(0), documents: makeDocs(0), notices: [], plans: [], auth: { admin: null, recovery: null, members: {} } };
+const EXTRA_DEFAULTS = { offers: [], payments: {}, meetings: [], log: [], stages: makeStages(0), documents: makeDocs(0), notices: [], plans: [], enquiries: [], salesProject: {}, auth: { admin: null, recovery: null, members: {} } };
 const stageProgress = s => { const st = s.stages || []; const all = st.reduce((a, x) => a + x.items.length, 0); const done = st.reduce((a, x) => a + x.items.filter(i => i.done).length, 0); const active = st.find(x => x.status === 'active') || st.find(x => x.status === 'upcoming') || st[st.length - 1]; return { pct: all ? (done / all) * 100 : 0, done, all, active, doneStages: st.filter(x => x.status === 'done').length }; };
 
 function rentPaid(c, months) {
@@ -246,6 +246,10 @@ function useSociety() {
     deleteDoc: id => { const doc = ref.current.documents.find(x => x.id === id); commit({ ...ref.current, documents: ref.current.documents.filter(x => x.id !== id) }, `Document "${doc ? doc.name : ''}" removed`); },
     saveItem: (coll, item, label) => { const list = ref.current[coll] || []; const isNew = !(item.id && list.some(x => x.id === item.id)); commit({ ...ref.current, [coll]: isNew ? [{ ...item, id: Date.now() }, ...list] : list.map(x => x.id === item.id ? item : x) }, `${label} "${item.title || item.name}" ${isNew ? 'added' : 'updated'}`); },
     deleteItem: (coll, id, label) => { const it = (ref.current[coll] || []).find(x => x.id === id); if (it && it.fileId) delFile(it.fileId).catch(() => {}); commit({ ...ref.current, [coll]: (ref.current[coll] || []).filter(x => x.id !== id) }, `${label} "${it ? it.title || it.name : ''}" removed`); },
+    setSalesProject: patch => commit({ ...ref.current, salesProject: { ...(ref.current.salesProject || {}), ...patch } }, `Sales project details updated (${Object.keys(patch).join(', ')})`),
+    addEnquiry: (e, via) => commit({ ...ref.current, enquiries: [{ ...e, id: Date.now(), createdAt: Date.now(), stage: 'new' }, ...(ref.current.enquiries || [])] }, `New buyer enquiry (${via || 'enquiry form'})`),
+    updateEnquiry: (id, patch, msg) => { const e = (ref.current.enquiries || []).find(x => x.id === id); if (!e) return; commit({ ...ref.current, enquiries: ref.current.enquiries.map(x => x.id === id ? { ...x, ...patch, updatedAt: Date.now() } : x) }, msg || `Enquiry L-${String(id).slice(-5)} updated`); },
+    eraseEnquiry: id => { const e = (ref.current.enquiries || []).find(x => x.id === id); commit({ ...ref.current, enquiries: (ref.current.enquiries || []).filter(x => x.id !== id) }, `Buyer enquiry ${e ? 'L-' + String(e.id).slice(-5) : ''} erased on request`); },
     deleteMeeting: id => commit({ ...ref.current, meetings: (ref.current.meetings || []).filter(x => x.id !== id) }, 'Meeting removed'),
     undo: () => { const h = history.current.pop(); if (!h) return; commit({ ...h.state, log: [{ ts: Date.now(), msg: `Undo: ${h.msg || 'last change'}` }, ...(ref.current.log || [])].slice(0, 300) }, null, true); },
   }), [commit]);

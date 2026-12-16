@@ -265,3 +265,19 @@ body{background:#fff}.app{display:block;height:auto}.main{overflow:visible}.no-p
 @media print{.ub-logo{display:none}}
 .login-credit{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .login-credit img{display:block;width:100%;max-width:300px;height:auto;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 10px 24px -14px rgba(0,0,0,.45)}
+/* buyer enquiry form and tracker */
+.enq-wrap{position:relative}
+.enq-card{max-width:540px}
+.enq-done{align-items:flex-start}
+.enq-tick{width:64px;height:64px;border-radius:50%;background:var(--msoft);display:flex;align-items:center;justify-content:center}
+.sel-plain{border:0;outline:0;background:none;padding:11px 12px;width:100%;min-width:0;font-weight:600;cursor:pointer}
+.enq-consent{display:flex;gap:10px;align-items:flex-start;background:var(--psoft);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.45;cursor:pointer}
+.enq-consent input{margin-top:2px;width:18px;height:18px;flex-shrink:0;accent-color:var(--primary)}
+.enq-consent em{color:var(--ink-soft)}
+.enq-quote{background:var(--bg);border-left:3px solid var(--primary);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.enq-rera{font-size:13px;opacity:.92;line-height:1.5}.enq-rera b{font-size:15px}.enq-rera span{opacity:.8}
+.enq-staff{position:absolute;right:16px;bottom:12px;font-size:12px;color:var(--ink-faint);text-decoration:none}
+.enq-due{color:var(--red);font-weight:700}
+.enq-consent-rec summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--ink-soft)}.enq-consent-rec[open]{display:flex;flex-direction:column;gap:8px}
+@media (max-width:860px){.enq-staff{position:static;display:block;text-align:center;padding:0 0 18px}}
+a.btn{text-decoration:none}

@@ -5,6 +5,7 @@ import { calcSociety, pct, useSociety } from './lib/data';
 import { DemoBanner, isLicensed } from './lib/license';
 import { buildSocietyPPT } from './lib/ppt';
 import { LoginScreen, MemberAccess, MemberPortal, loadSession, saveSession } from './screens/auth';
+import { EnquiryPage, Enquiries } from './screens/sales';
 import { Assistant, Journey, StageDetail } from './screens/journey-assistant';
 import { Dashboard, MemberEditor, Members } from './screens/members';
 import { Notices, Plans } from './screens/notices-plans';
@@ -16,6 +17,7 @@ const SRM_NAV = [
   ['Overview', [['dashboard', 'Dashboard', 'grid'], ['journey', 'Redevelopment journey', 'route']]],
   ['Members', [['members', 'Members & entitlements', 'users'], ['voting', 'Consent voting', 'vote'], ['payments', 'Payment tracker', 'wallet'], ['meetings', 'Meetings', 'calendar']]],
   ['Information', [['notices', 'Notices & circulars', 'bell'], ['plans', 'Building plans', 'building'], ['documents', 'Vault · all files', 'folder']]],
+  ['Sales', [['enquiries', 'Buyer enquiries', 'home']]],
   ['Tools', [['assistant', 'AI PMC assistant', 'sparkle'], ['offers', 'Compare offers', 'scale'], ['lookup', 'Member lookup', 'search'], ['activity', 'Activity & undo', 'clock'], ['access', 'Member logins', 'lock'], ['settings', 'Society & terms', 'sliders']]],
 ];
 const SRM_TABS = [['dashboard', 'Home', 'grid'], ['journey', 'Journey', 'route'], ['members', 'Members', 'users'], ['voting', 'Voting', 'vote'], ['more', 'More', 'more']];
@@ -33,6 +35,12 @@ function SRMApp() {
   const [busy, setBusy] = React.useState(false);
   const [toast, setToast] = React.useState(null);
   const mainRef = React.useRef(null);
+  const [hash, setHash] = React.useState(() => location.hash);
+  React.useEffect(() => { const h = () => setHash(location.hash); window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h); }, []);
+  const enquiryMode = hash === '#enquire';
+  // The enquiry form is used by visitors on a shared device, so it never keeps a staff session behind it.
+  React.useEffect(() => { if (enquiryMode && loadSession()) { saveSession(null); setSession(null); } }, [enquiryMode]);
+  const openForm = () => { if (confirm('Open the enquiry form on this device? You will be signed out, so visitors can\'t reach the society\'s data. Sign in again from the "Staff sign-in" link at the bottom of the form.')) location.hash = 'enquire'; };
   const top = () => { if (mainRef.current) mainRef.current.scrollTop = 0; };
   const go = r => { setMember(null); setStageKey(null); setPrintAll(false); setRoute(r); try { localStorage.setItem('srm_route', r); } catch (e) {} top(); };
   const openMember = id => { setRoute('members'); setMember(id); top(); };
@@ -43,6 +51,7 @@ function SRMApp() {
   React.useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t); }, [toast]);
   React.useEffect(() => { const h = e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) { e.preventDefault(); doUndo(); } }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); });
   window.__srm = { s, a, go, openMember, openStage, setPresenting, login, logout };
+  if (enquiryMode) return <EnquiryPage s={s} a={a} />;
   const hasAdmin = !!(s.auth && s.auth.admin);
   if (!session || (session.role === 'admin' && !hasAdmin)) return <LoginScreen s={s} a={a} onLogin={login} />;
   if (session.role === 'member') return <MemberPortal s={s} a={a} session={session} logout={logout} />;
@@ -66,6 +75,7 @@ function SRMApp() {
     case 'lookup': screen = <Lookup s={s} />; break;
     case 'access': screen = <MemberAccess s={s} a={a} logout={logout} />; break;
     case 'activity': screen = <Activity s={s} a={a} undoLabel={undoLabel} />; break;
+    case 'enquiries': screen = <Enquiries s={s} a={a} openForm={openForm} />; break;
     case 'settings': screen = <Settings s={s} a={a} />; break;
     case 'more': screen = <More go={go} onPPT={onPPT} setPrintAll={() => setPrintAll(true)} />; break;
     default: screen = <Dashboard s={s} a={a} go={go} onPPT={onPPT} openMember={openMember} openStage={openStage} onPrintAll={() => setPrintAll(true)} />;
