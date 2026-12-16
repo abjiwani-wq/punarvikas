@@ -12,8 +12,7 @@ ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
 COPY --from=build /app/dist ./dist
 COPY server/index.js ./server/index.js
 COPY package.json ./
-RUN mkdir -p /data && chown node:node /data
-USER node
+RUN mkdir -p /data
 VOLUME /data
 EXPOSE 8080
 CMD ["node", "server/index.js"]

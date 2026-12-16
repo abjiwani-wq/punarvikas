@@ -80,3 +80,13 @@ test('static path traversal is blocked', async () => {
   const r = await fetch(base + '/..%2f..%2fetc%2fpasswd');
   assert.notEqual(r.status, 200);
 });
+
+test('creates a staff key when none is set and keeps it across restarts', async () => {
+  const d = await mkdtemp(join(tmpdir(), 'pv-key-'));
+  const saved = process.env.STAFF_TOKEN; delete process.env.STAFF_TOKEN;
+  try {
+    const one = createApp({ dataDir: d }), two = createApp({ dataDir: d });
+    assert.ok(one.staffToken.length >= 24);
+    assert.equal(one.staffToken, two.staffToken);
+  } finally { if (saved !== undefined) process.env.STAFF_TOKEN = saved; await rm(d, { recursive: true, force: true }); }
+});

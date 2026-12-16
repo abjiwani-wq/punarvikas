@@ -2,7 +2,8 @@
 // Enquiries go to the enquiry server when one is reachable (server/index.js); otherwise they are kept on this device.
 import React from 'react';
 import { Btn, Field, Ico, Kpi, PageHead, Seg } from '../components/ui';
-import { apiFetch, checkServer, getApiConfig, setApiConfig, trimUrl } from '../lib/api';
+import QRCode from 'qrcode';
+import { apiFetch, appBase, checkServer, getApiConfig, setApiConfig, staffLink, trimUrl } from '../lib/api';
 import { cleanMobile, csvEscape, downloadBlob, fmtDate, slug, validMobile } from '../lib/data';
 
 const STAGES = [['new', 'New'], ['contacted', 'Contacted'], ['visit', 'Site visit'], ['negotiation', 'Negotiation'], ['eoi', 'EOI / token'], ['booked', 'Booked'], ['lost', 'Lost'], ['optout', 'Opted out']];
@@ -24,7 +25,9 @@ const unitList = p => String(p.units || '').split(',').map(x => x.trim()).filter
 const consentText = p => `I agree that ${p.company || 'the developer'} may contact me by my chosen method about ${p.name || 'this project'}. I can withdraw this consent at any time by replying STOP${p.email ? ` or writing to ${p.email}` : ''}.`;
 const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
 const isOpen = e => !['booked', 'lost', 'optout'].includes(e.stage);
-const formLink = () => `${location.origin}${location.pathname.replace(/\/(enquire\/?)?$/, '')}/enquire`;
+const formLink = cfg => `${appBase(cfg)}/enquire`;
+const waShare = text => window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+const copyText = (text, done) => { const ok = () => { done(); }; if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, () => { prompt('Copy this link:', text); }); else prompt('Copy this link:', text); };
 
 const blankForm = () => ({ name: '', email: '', mobile: '', contact: 'email', unit: '', budget: '', timeline: '', source: '', message: '', consent: false, website: '' });
 
@@ -207,7 +210,75 @@ function exportEnquiries(p, s, list) {
   downloadBlob('﻿' + lines.join('\n'), `${slug(p.name || s.society.name)}-buyer-enquiries.csv`, 'text/csv');
 }
 
+function useFlash() {
+  const [k, setK] = React.useState(null);
+  React.useEffect(() => { if (!k) return; const t = setTimeout(() => setK(null), 2000); return () => clearTimeout(t); }, [k]);
+  return [k, setK];
+}
+
+function ShareTools({ st }) {
+  const link = formLink(st.cfg), p = st.project;
+  const [qr, setQr] = React.useState(null);
+  const [flash, setFlash] = useFlash();
+  React.useEffect(() => { let live = true; QRCode.toDataURL(link, { width: 1024, margin: 2, color: { dark: '#1E1730' } }).then(u => live && setQr(u)).catch(() => {}); return () => { live = false; }; }, [link]);
+  const msg = `Register your interest in ${p.name || 'our new project'}${p.location ? `, ${p.location}` : ''}: ${link}`;
+  const downloadQr = async () => { const blob = await (await fetch(qr)).blob(); downloadBlob(blob, `${slug(p.name || 'project')}-enquiry-qr.png`, 'image/png'); };
+  return (
+    <div className="enq-share">
+      {qr && <img className="enq-qr" src={qr} alt="QR code for the enquiry form" />}
+      <div className="enq-share-main">
+        <div className="enq-linkbox"><span>{link}</span></div>
+        <div className="row-gap" style={{ justifyContent: 'flex-start', margin: 0 }}>
+          <Btn small kind="primary" icon="file" onClick={() => copyText(link, () => setFlash('link'))}>{flash === 'link' ? 'Copied' : 'Copy link'}</Btn>
+          <Btn small icon="share" onClick={() => waShare(msg)}>Share on WhatsApp</Btn>
+          <Btn small icon="download" disabled={!qr} onClick={downloadQr}>Download QR code</Btn>
+          <a className="btn btn-ghost btn-sm" href={link} target="_blank" rel="noopener"><Ico n="screen" s={16} /><span>Preview form</span></a>
+        </div>
+        <p className="footnote">Put the QR code on brochures, hoardings and the sales office desk. Buyers scan it with their phone camera.</p>
+      </div>
+    </div>
+  );
+}
+
+function GetStarted({ st, all, setPanel }) {
+  const p = st.project;
+  const [hidden, setHidden] = React.useState(() => { try { return localStorage.getItem('srm_enq_guide') === 'hidden'; } catch (e) { return false; } });
+  const steps = [
+    [!!(p.name && p.rera), 'Add your project details', 'Project name, MahaRERA number and company. They appear on the form and in the consent text.', <Btn small kind="primary" icon="sliders" onClick={() => setPanel('project')}>Add project details</Btn>],
+    [all.length > 0, 'Share the enquiry form', 'Send the link on WhatsApp, or print the QR code. New enquiries appear in the list below.', null],
+    [all.some(e => e.stage !== 'new'), 'Follow up', 'Click an enquiry to call, email or WhatsApp them, then set its stage and next step.', null],
+  ];
+  if (hidden) return null;
+  const allDone = steps.every(x => x[0]);
+  return (
+    <div className="panel enq-guide">
+      <div className="panel-head"><h2>{allDone ? 'You\'re all set' : 'Get started in 3 steps'}</h2><button className="linkbtn" onClick={() => { setHidden(true); try { localStorage.setItem('srm_enq_guide', 'hidden'); } catch (e) {} }}>Hide</button></div>
+      <ol className="enq-steps">{steps.map(([done, title, text, action], i) => (
+        <li key={i} className={done ? 'done' : ''}>
+          <span className="enq-num">{done ? <Ico n="check" s={16} c="#fff" w={2.6} /> : i + 1}</span>
+          <div><b>{title}</b><p className="muted">{text}</p>{!done && action}{i === 1 && <ShareTools st={st} />}</div>
+        </li>
+      ))}</ol>
+    </div>
+  );
+}
+
 function Msg({ r }) { return r && r.err ? <div className="login-err">{r.err}</div> : null; }
+
+function StaffAccess({ st }) {
+  const [flash, setFlash] = useFlash();
+  const link = staffLink(st.cfg);
+  return (
+    <div className="enq-staffbox">
+      <b>Give a colleague access</b>
+      <p className="muted">Send them this link privately. When they open it, their device connects, and then they sign in to the app as usual. Anyone with this link can see the enquiries, so don't post it in a group.</p>
+      <div className="row-gap" style={{ justifyContent: 'flex-start', margin: 0 }}>
+        <Btn small icon="file" onClick={() => copyText(link, () => setFlash('s'))}>{flash === 's' ? 'Copied' : 'Copy staff link'}</Btn>
+        <Btn small icon="share" onClick={() => waShare(`Staff access to the buyer enquiries (keep this private): ${link}`)}>Send on WhatsApp</Btn>
+      </div>
+    </div>
+  );
+}
 
 function ServerPanel({ st, close }) {
   const [url, setUrl] = React.useState(st.cfg.url);
@@ -215,7 +286,7 @@ function ServerPanel({ st, close }) {
   return (
     <div className="panel">
       <div className="panel-head"><h2>Enquiry server</h2><Btn small icon="x" onClick={close}>Close</Btn></div>
-      <p className="muted">{st.remote ? (st.authed ? 'Connected. Enquiries from the online form arrive here.' : 'The server was found. Enter the staff key to see and manage enquiries.') : 'No enquiry server was found, so enquiries are kept on this device only. Enter the server address to collect enquiries online.'}</p>
+      <p className="muted">{st.remote ? (st.authed ? 'Connected. Enquiries from the online form arrive here.' : 'The server was found. Enter the staff key to see and manage enquiries.') : 'No enquiry server was found, so enquiries are kept on this device only. The easiest way to connect is to open the staff connect link from your server. Or enter the address and staff key here.'}</p>
       <div className="form-grid">
         <Field label="Server address" value={url} onChange={setUrl} placeholder="Blank = this website, or https://enquiries.example.com" hint="Leave blank when the app is opened from the server's own address." />
         <Field label="Staff key" type="password" value={key} onChange={setKey} placeholder={st.cfg.key ? 'Saved · enter a new key to replace it' : 'The STAFF_TOKEN set on the server'} />
@@ -225,6 +296,7 @@ function ServerPanel({ st, close }) {
         <Btn kind="primary" icon="check" onClick={() => st.connect(url, key || st.cfg.key)}>Connect</Btn>
         {st.cfg.key && <Btn icon="lock" onClick={st.disconnect}>Forget staff key on this device</Btn>}
       </div>
+      {st.remote && st.authed && <StaffAccess st={st} />}
     </div>
   );
 }
@@ -314,7 +386,7 @@ function Enquiries({ s, a, openForm }) {
   const [sel, setSel] = React.useState(null);
   const [f, setF] = React.useState('open');
   const [q, setQ] = React.useState('');
-  const [copied, setCopied] = React.useState(false);
+  const [justConnected, setJustConnected] = React.useState(() => { try { const v = sessionStorage.getItem('srm_just_connected'); sessionStorage.removeItem('srm_just_connected'); return !!v; } catch (e) { return false; } });
   React.useEffect(() => { if (st.mode === 'remote' && !st.authed && st.cfg.key === '') setPanel('server'); }, [st.mode, st.authed, st.cfg.key]);
   const today = new Date().toISOString().slice(0, 10);
   const weekAgo = Date.now() - 7 * 864e5;
@@ -324,7 +396,6 @@ function Enquiries({ s, a, openForm }) {
   const selected = sel != null && all.find(e => e.id === sel);
   const later = ['visit', 'negotiation', 'eoi', 'booked'];
   const reached = all.filter(e => later.includes(e.stage)).length;
-  const copyLink = () => { navigator.clipboard && navigator.clipboard.writeText(formLink()).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); };
   const status = st.mode === 'checking' ? <span className="badge b-pending">Checking server…</span>
     : st.remote ? <span className={`badge ${st.authed ? 'b-yes' : 'b-amber'}`}>{st.authed ? 'Online · server' : 'Server · staff key needed'}</span>
     : <span className="badge b-pending">On this device only</span>;
@@ -337,13 +408,16 @@ function Enquiries({ s, a, openForm }) {
       </PageHead>
       <div className="enq-status">
         {status}
-        {st.remote && <span className="enq-link"><span className="muted">Public form:</span> <a href={formLink()} target="_blank" rel="noopener">{formLink()}</a> <button className="linkbtn" onClick={copyLink}>{copied ? 'Copied' : 'Copy link'}</button></span>}
+        {st.remote && st.authed && <button className="linkbtn" onClick={() => setPanel(panel === 'share' ? null : 'share')}>Share the form</button>}
         {st.remote && st.authed && <button className="linkbtn" onClick={st.refresh}>Refresh</button>}
         <button className="linkbtn" onClick={() => setPanel('server')}>Server settings</button>
       </div>
-      {!st.remote && st.mode === 'local' && <div className="quorum">Enquiries are saved on this device only, so the form works only on this device. Connect an enquiry server to collect enquiries online.</div>}
+      {justConnected && st.authed && <div className="quorum ok">This device is now connected to the enquiry server.</div>}
+      {!st.remote && st.mode === 'local' && <div className="panel enq-guide"><h2>Collect enquiries online</h2><p className="muted">Right now enquiries are saved on this device only, so the form works only here. To let buyers enquire from their own phones, set up the enquiry server once (a one-click deploy, explained in the app's README). Then open the staff connect link it gives you on this device.</p><div className="row-gap" style={{ justifyContent: 'flex-start', margin: 0 }}><Btn small icon="sliders" onClick={() => setPanel('server')}>I already have a server</Btn></div></div>}
       {st.remote && (s.enquiries || []).length > 0 && <div className="quorum">{`${s.enquiries.length} older enquiries are saved on this device, not on the server. Export them from a device without the server, or keep this device's backup.`}</div>}
-      {st.canRead && (!p.name || !p.rera) && panel !== 'project' && <div className="quorum">Add the project name and MahaRERA number before you share the enquiry form. <button className="linkbtn" onClick={() => setPanel('project')}>Set project details</button></div>}
+      {st.remote && st.authed && <GetStarted st={st} all={all} setPanel={setPanel} />}
+      {panel === 'share' && <div className="panel"><div className="panel-head"><h2>Share the enquiry form</h2><Btn small icon="x" onClick={() => setPanel(null)}>Close</Btn></div><ShareTools st={st} /></div>}
+      {!st.remote && st.canRead && (!p.name || !p.rera) && panel !== 'project' && <div className="quorum">Add the project name and MahaRERA number before you share the enquiry form. <button className="linkbtn" onClick={() => setPanel('project')}>Set project details</button></div>}
       {panel === 'server' && <ServerPanel st={st} close={() => setPanel(null)} />}
       {panel === 'project' && <ProjectPanel key={st.mode} st={st} close={() => setPanel(null)} />}
       {panel === 'add' && <ManualEnquiry st={st} close={() => setPanel(null)} />}

@@ -8,7 +8,8 @@
 //   DELETE /api/enquiries/:id       staff    erase an enquiry (data deletion request)
 // Staff requests carry "Authorization: Bearer <STAFF_TOKEN>". No dependencies beyond Node 18+.
 import { createServer } from 'node:http';
-import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdir, readFile, rename, writeFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,11 +72,22 @@ function makeLimiter(max, windowMs) {
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 
+// With no STAFF_TOKEN set, make a key once and keep it beside the data, so it survives restarts.
+function staffTokenFile(dir) {
+  const f = join(dir, 'staff-key.txt');
+  if (existsSync(f)) return readFileSync(f, 'utf8').trim();
+  mkdirSync(dir, { recursive: true });
+  const k = randomBytes(24).toString('hex');
+  writeFileSync(f, k + '\n', { mode: 0o600 });
+  return k;
+}
+
 export function createApp(opts = {}) {
-  const token = opts.staffToken ?? process.env.STAFF_TOKEN ?? '';
-  if (token.length < 24) throw new Error('Set STAFF_TOKEN to a random secret of at least 24 characters (e.g. `openssl rand -hex 24`).');
+  const dataDir = resolve(opts.dataDir ?? process.env.DATA_DIR ?? join(HERE, 'data'));
+  const token = opts.staffToken ?? process.env.STAFF_TOKEN ?? staffTokenFile(dataDir);
+  if (token.length < 24) throw new Error('STAFF_TOKEN must be a random secret of at least 24 characters. Leave it unset and the server makes one for you.');
   const tokenHash = createHash('sha256').update(token).digest();
-  const store = makeStore(resolve(opts.dataDir ?? process.env.DATA_DIR ?? join(HERE, 'data')));
+  const store = makeStore(dataDir);
   const staticDir = resolve(opts.staticDir ?? process.env.STATIC_DIR ?? join(HERE, '..', 'dist'));
   const origins = String(opts.allowedOrigins ?? process.env.ALLOWED_ORIGINS ?? '').split(',').map(x => x.trim()).filter(Boolean);
   const trustProxy = opts.trustProxy ?? process.env.TRUST_PROXY === '1';
@@ -181,11 +193,18 @@ export function createApp(opts = {}) {
       if (!e.status) console.error(e);
     }
   });
-  return { server, ready: store.init() };
+  return { server, ready: store.init(), staffToken: token };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { server, ready } = createApp();
+  const { server, ready, staffToken } = createApp();
   const port = Number(process.env.PORT || 8080);
-  ready.then(() => server.listen(port, () => console.log(`Punarvikas enquiry server on http://localhost:${port}  (form: /enquire)`)));
+  const site = String(process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${port}`).replace(/\/+$/, '');
+  ready.then(() => server.listen(port, () => console.log([
+    '', 'Punarvikas enquiry server is running.', '',
+    `  Enquiry form for buyers:  ${site}/enquire`,
+    `  App for staff:            ${site}/`, '',
+    '  Staff connect link (keep it private; send it only to your sales team):',
+    `  ${site}/#connect=${staffToken}`, '',
+  ].join('\n'))));
 }

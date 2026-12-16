@@ -35,3 +35,17 @@ async function checkServer(cfg) {
 }
 
 export { getApiConfig, setApiConfig, apiFetch, checkServer, trimUrl };
+
+// A staff connect link (…/#connect=<key>) saves the key on this device, then removes it from the address bar.
+function consumeConnectLink() {
+  const m = /^#connect=([A-Za-z0-9_\-+/=.]{24,200})$/.exec(location.hash);
+  if (!m) return false;
+  setApiConfig({ url: '', key: decodeURIComponent(m[1]) });
+  try { sessionStorage.setItem('srm_just_connected', '1'); localStorage.setItem('srm_route', 'enquiries'); } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search);
+  return true;
+}
+const appBase = cfg => trimUrl(cfg.url) || (location.origin + location.pathname.replace(/\/(enquire\/?)?$/, '').replace(/\/index\.html$/, '')).replace(/\/+$/, '');
+const staffLink = cfg => `${appBase(cfg)}/#connect=${cfg.key}`;
+
+export { consumeConnectLink, appBase, staffLink };

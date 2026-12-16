@@ -1,0 +1,17 @@
+# One-click deploy on Render: https://render.com/deploy
+# Creates the enquiry server with a 1 GB disk for the data. The disk needs a paid instance (Starter).
+services:
+  - type: web
+    name: punarvikas
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: punarvikas-data
+      mountPath: /data
+      sizeGB: 1

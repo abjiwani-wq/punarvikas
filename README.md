@@ -19,24 +19,32 @@ npm run build
 
 The build in `dist/` uses relative paths, so it can be served from any folder or opened from a WebView's assets directory.
 
-## Enquiry server (buyer enquiries online)
+## Put the buyer enquiry form online
 
-`server/index.js` hosts the built app and stores buyer enquiries, so the public form works from any phone or computer. It needs Node 18 or later and has no dependencies.
+Do this once. It takes about 10 minutes and needs no coding.
 
-```bash
-npm run build
-STAFF_TOKEN=$(openssl rand -hex 24) npm start     # keep the token; staff enter it in the app
-```
+1. **Create the server.** Sign in to [Render](https://render.com) with GitHub, choose **New → Blueprint**, and pick this repository. Render reads `render.yaml` and sets everything up: the app, the enquiry server and a disk that keeps the enquiries. The Starter plan with a 1 GB disk costs about US$7–8 a month.
+2. **Get your staff link.** When the deploy finishes, open the service's **Logs**. Near the top you'll see:
+   - *Enquiry form for buyers*: the link to share with buyers.
+   - *Staff connect link*: the private link for your team.
+3. **Connect your devices.** On each staff phone or computer, open the staff connect link, then sign in to the app as usual. **Buyer enquiries** now shows "Online · server" and a 3-step **Get started** card.
+4. **Share the form.** In **Buyer enquiries → Share the form**, copy the link, send it on WhatsApp, or download a QR code for brochures and hoardings.
 
-- Public form: `https://<your-domain>/enquire`. Staff open the app at `https://<your-domain>/`, go to **Buyer enquiries → Server settings** and enter the staff key.
+To give a colleague access later, go to **Buyer enquiries → Server settings → Give a colleague access** and send them the link privately.
+
+Optional: add your own domain in Render (**Settings → Custom Domains**), for example `enquire.yourcompany.com`.
+
+### For technical staff
+
+- `npm run build && npm start` runs the server locally (Node 18 or later, no dependencies). On the first start it creates a staff key in `DATA_DIR/staff-key.txt` and prints the links. To choose the key yourself, set `STAFF_TOKEN` (at least 24 characters).
+- Docker: `docker build -t punarvikas . && docker run -p 8080:8080 -v punarvikas-data:/data punarvikas`
+- Data is kept in `DATA_DIR` (default `server/data/`) as `enquiries.json` and `project.json`. Back up that folder.
+- Behind a reverse proxy, set `TRUST_PROXY=1` so the spam limit applies per visitor. Set `PUBLIC_URL` to have the printed links use your domain.
+- To use the server from the Android app or another domain, set `ALLOWED_ORIGINS` (comma-separated) and enter the server address in the app.
 - Anyone can submit an enquiry (consent box required, 10 per hour per connection, hidden spam trap). Listing, editing, erasing and changing project details need the staff key.
-- Data is kept in `DATA_DIR` (default `server/data/`) as `enquiries.json` and `project.json`. Put it on persistent storage and back it up.
-- Run it behind HTTPS. Behind a reverse proxy or load balancer, set `TRUST_PROXY=1` so rate limits apply per visitor.
-- If the app is served from somewhere else (another domain, or the Android app), set `ALLOWED_ORIGINS` to those origins, comma-separated, and enter the server address in the app.
-- Docker: `docker build -t punarvikas . && docker run -p 8080:8080 -e STAFF_TOKEN=... -v punarvikas-data:/data punarvikas`
 - Tests: `npm run test:server`
 
-Without a reachable server, the app keeps enquiries on the device, as before.
+Without a server the app keeps enquiries on the device, as before.
 
 ## Layout
 
