@@ -37,7 +37,7 @@ function SRMApp() {
   const mainRef = React.useRef(null);
   const [hash, setHash] = React.useState(() => location.hash);
   React.useEffect(() => { const h = () => setHash(location.hash); window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h); }, []);
-  const enquiryMode = hash === '#enquire';
+  const enquiryMode = hash === '#enquire' || /\/enquire\/?$/.test(location.pathname);
   // The enquiry form is used by visitors on a shared device, so it never keeps a staff session behind it.
   React.useEffect(() => { if (enquiryMode && loadSession()) { saveSession(null); setSession(null); } }, [enquiryMode]);
   const openForm = () => { if (confirm('Open the enquiry form on this device? You will be signed out, so visitors can\'t reach the society\'s data. Sign in again from the "Staff sign-in" link at the bottom of the form.')) location.hash = 'enquire'; };

@@ -281,3 +281,6 @@ body{background:#fff}.app{display:block;height:auto}.main{overflow:visible}.no-p
 .enq-consent-rec summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--ink-soft)}.enq-consent-rec[open]{display:flex;flex-direction:column;gap:8px}
 @media (max-width:860px){.enq-staff{position:static;display:block;text-align:center;padding:0 0 18px}}
 a.btn{text-decoration:none}
+.enq-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.enq-loading{min-height:100vh;grid-column:1/-1}
+.enq-status{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;font-size:13.5px}.enq-link{overflow-wrap:anywhere}
