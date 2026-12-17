@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandra West buyer outreach playbook</title>
+<style>
+:root{--primary:#5A3FC0;--deep:#3A2585;--psoft:#EDE7FB;--mint:#16A98C;--msoft:#D6F2EB;--amber:#FDEFD3;--ink:#1E1730;--soft:#615B76;--faint:#A8A3B8;--bg:#F6F3FB;--line:#E7E2F1;--card:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--primary)}
+button{font:inherit;cursor:pointer}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar b{font-size:15px;margin-right:auto}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.on{background:var(--msoft);border-color:var(--mint);color:#0F7E68}
+.status{font-size:13px;color:var(--soft)}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+nav.toc{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:2px}
+nav.toc a{display:block;padding:7px 12px;border-radius:9px;color:var(--soft);text-decoration:none;font-size:14px;font-weight:600}
+nav.toc a:hover{background:#fff;color:var(--ink)}
+nav.toc a.active{background:var(--psoft);color:var(--primary)}
+main{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 26px}
+h1{font-size:32px;line-height:1.15;margin:0 0 6px}
+h2{font-size:22px;margin:0 0 12px}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:22px}
+li{margin:4px 0}
+.lead{color:var(--soft)}
+.meta{font-size:13px;color:var(--faint);margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);background:#FBFAFE;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.rowtools{display:flex;gap:8px;margin-top:10px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--soft)}
+.fields input{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:15px;color:var(--ink);background:#FDFCFF}
+.fields input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px var(--psoft)}
+.tpl{position:relative;background:var(--bg);border-left:4px solid var(--primary);border-radius:12px;padding:14px 16px;margin:0 0 6px;white-space:pre-wrap}
+.tpl-tools{display:flex;gap:8px;margin-bottom:16px}
+.f{background:var(--amber);border-radius:5px;padding:0 3px;font-weight:600}
+.f.filled{background:var(--msoft)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:4px;accent-color:var(--mint);flex-shrink:0}
+.check.done{background:var(--msoft);border-color:#BFE7DC}
+.check.done .t{text-decoration:line-through;color:var(--soft)}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.progress span{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+.note{background:var(--amber);border-radius:12px;padding:10px 14px;font-size:14px;color:#6E4A00}
+a.btn{text-decoration:none;display:inline-block}
+body.editing [data-edit]{border-radius:6px;outline:2px dashed transparent;outline-offset:6px;transition:outline-color .15s}
+body.editing [data-edit]:hover{outline-color:#CFC4F2;cursor:text}
+body.editing [data-edit]:focus{outline-color:var(--primary);background:#FFFEF8}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}nav.toc{position:static;flex-direction:row;overflow-x:auto;gap:4px}nav.toc a{white-space:nowrap}h1{font-size:26px}.card{padding:18px}}
+@media print{.bar,nav.toc,.rowtools,.tpl-tools,.no-print{display:none!important}.wrap{display:block;padding:0}.card{border:0;padding:0 0 16px;break-inside:avoid}body{background:#fff}.f{background:none;padding:0}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Buyer outreach playbook</b>
+  <span class="status" id="status">Edits save automatically in this browser</span>
+  <button class="btn on" id="editBtn" title="Turn text editing on or off">✎ Editing on</button>
+  <button class="btn" id="downloadBtn" title="Save a copy with your edits">Download copy</button>
+  <button class="btn" onclick="window.print()">Print / PDF</button>
+  <button class="btn" id="resetBtn" title="Undo all edits">Reset</button>
+</div>
+
+<div class="wrap">
+  <nav class="toc" id="toc">
+    <a href="#details">Your project details</a>
+    <a href="#rules">1. Ground rules</a>
+    <a href="#buyers">2. Who we're looking for</a>
+    <a href="#channels">3. Channels</a>
+    <a href="#templates">4. Message templates</a>
+    <a href="#form">5. Enquiry form</a>
+    <a href="#tracker">6. Lead tracker</a>
+    <a href="#plan">7. First 30 days</a>
+    <a href="#measure">8. What to measure</a>
+  </nav>
+
+  <main id="doc">
+    <section class="card">
+      <h1 data-edit>Bandra West buyer outreach playbook</h1>
+      <div class="meta" data-edit>Prepared for the sales team · update the date here</div>
+      <p class="lead" data-edit>This playbook covers finding buyers for the sale flats in a Bandra West redevelopment. It targets senior executives, promoters and other high-net-worth households, and reaches them only through channels where they have agreed to be contacted. It doesn't use scraped or bought lists of personal phone numbers.</p>
+      <p class="note no-print">Click any text to change it. Fill in the boxes below and the message templates update to match.</p>
+    </section>
+
+    <section class="card" id="details">
+      <h2>Your project details</h2>
+      <p class="lead">These fill the blanks (highlighted in yellow) in the templates.</p>
+      <div class="fields">
+        <label>Project name<input data-field="project" placeholder="e.g. Sea Breeze Residences"></label>
+        <label>Road / location<input data-field="road" placeholder="e.g. Carter Road"></label>
+        <label>MahaRERA number<input data-field="rera" placeholder="e.g. P51800000000"></label>
+        <label>Number of sale units<input data-field="units" placeholder="e.g. 12"></label>
+        <label>Unit sizes (carpet)<input data-field="sizes" placeholder="e.g. 1,400 to 3,200 sq ft"></label>
+        <label>Price band<input data-field="price" placeholder="e.g. ₹9 to 22 Cr"></label>
+        <label>Possession<input data-field="possession" placeholder="e.g. December 2028"></label>
+        <label>Your name<input data-field="name" placeholder="Your name"></label>
+        <label>Company<input data-field="company" placeholder="Company name"></label>
+        <label>Enquiry form link<input data-field="link" placeholder="e.g. https://…/enquire"></label>
+      </div>
+    </section>
+
+    <section class="card" id="rules">
+      <h2 data-edit>1. Ground rules</h2>
+      <ul data-edit>
+        <li><b>No bought or scraped contact lists.</b> Under India's Digital Personal Data Protection Act 2023, you need a lawful basis, usually consent, to process someone's personal data, and you can use it only for the purpose they agreed to.</li>
+        <li><b>No cold calls or cold WhatsApp messages.</b> TRAI's rules on unsolicited commercial communication (TCCCPR 2018) apply to promotional calls and SMS. Contact someone by phone or WhatsApp only after they enquire or opt in.</li>
+        <li><b>MahaRERA compliance.</b> Every ad, brochure, social post and broker mailer shows the project's MahaRERA registration number and QR code. Brokers must be RERA-registered agents.</li>
+        <li><b>Keep the consent record.</b> For every lead, store where they came from, the date, and the exact consent text they accepted.</li>
+        <li><b>Honour opt-outs within 48 hours,</b> on every channel.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="buyers">
+      <h2 data-edit>2. Who we're looking for</h2>
+      <div class="tablewrap"><table data-edit>
+        <thead><tr><th>Segment</th><th>Typical profile</th><th>What they care about</th></tr></thead>
+        <tbody>
+          <tr><td>Upgraders within Bandra</td><td>Already living in Bandra, Khar or Santacruz and moving to a bigger or newer home</td><td>Staying in the neighbourhood, parking, amenities, possession date</td></tr>
+          <tr><td>Executives working in BKC</td><td>CXOs and senior professionals at firms based in BKC or Lower Parel</td><td>Commute, privacy, building quality</td></tr>
+          <tr><td>Promoters and business families</td><td>Second home, or a home for the next generation</td><td>Floor plate, combining units, the developer's track record</td></tr>
+          <tr><td>NRIs and returning Indians</td><td>Coming back to Mumbai, or buying for parents</td><td>Trustworthy developer, remote paperwork, rental yield</td></tr>
+          <tr><td>Investors</td><td>Family offices, HNI investors</td><td>Price per sq ft against nearby projects, exit liquidity</td></tr>
+        </tbody>
+      </table></div>
+      <div class="rowtools"><button class="btn" data-addrow>+ Add row</button><button class="btn" data-delrow>− Remove last row</button></div>
+    </section>
+
+    <section class="card" id="channels">
+      <h2 data-edit>3. Channels, in priority order</h2>
+      <div class="tablewrap"><table data-edit>
+        <thead><tr><th>#</th><th>Channel</th><th>How it works</th><th>Cost</th><th>Lead quality</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Existing society members</td><td>Ask members of the society being redeveloped to refer friends and family who want to buy. Offer a referral benefit, disclosed in the agreement.</td><td>Low</td><td>Very high</td></tr>
+          <tr><td>2</td><td>RERA-registered luxury brokers</td><td>Give 3–5 channel partners who specialise in western Mumbai a mandate, with a written brokerage agreement.</td><td>Brokerage only</td><td>High</td></tr>
+          <tr><td>3</td><td>Wealth managers and private bankers</td><td>Brief relationship-manager teams at private banks and wealth firms. They introduce clients who have opted in.</td><td>Low</td><td>High</td></tr>
+          <tr><td>4</td><td>Invite-only preview evenings</td><td>Small evenings in the sample flat or a Bandra venue. Guests attend by RSVP, so contact details come with consent.</td><td>Medium</td><td>High</td></tr>
+          <tr><td>5</td><td>Targeted digital ads</td><td>LinkedIn ads by seniority and location, and Instagram or Google ads by location, all leading to the enquiry form.</td><td>Medium</td><td>Medium</td></tr>
+          <tr><td>6</td><td>Professional and community bodies</td><td>Talks or sponsorships with chambers of commerce, CA and doctors' associations, and Bandra residents' groups.</td><td>Low to medium</td><td>Medium</td></tr>
+          <tr><td>7</td><td>LinkedIn outreach</td><td>One personal note about the project, with no phone number asked for. Follow up only if they reply.</td><td>Low</td><td>Medium</td></tr>
+        </tbody>
+      </table></div>
+      <div class="rowtools"><button class="btn" data-addrow>+ Add row</button><button class="btn" data-delrow>− Remove last row</button></div>
+    </section>
+
+    <section class="card" id="templates">
+      <h2 data-edit>4. Message templates</h2>
+      <p class="lead">Edit a template directly, then press <b>Copy</b> and paste it into email, LinkedIn or WhatsApp.</p>
+
+      <h3 data-edit>4.1 Channel partner brief (email)</h3>
+      <div class="tpl" data-edit>Subject: Mandate for sale units at {project}, Bandra West (MahaRERA {rera})
+
+Hi [Name],
+
+We're the development manager for {project}, a redevelopment on {road}, Bandra West. {units} sale units from {sizes}, with possession in {possession}.
+
+We're appointing a small number of channel partners for this project. The pack attached has the brokerage terms, price sheet and floor plans. Could we meet this week?
+
+{name} · {company} · MahaRERA {rera}</div>
+      <div class="tpl-tools"><button class="btn primary" data-copy>Copy</button><button class="btn" data-mail>Open in email</button></div>
+
+      <h3 data-edit>4.2 Wealth manager or family office introduction</h3>
+      <div class="tpl" data-edit>Subject: Residential opportunity in Bandra West for your clients
+
+Hi [Name],
+
+Some of your clients may be looking for a home or an investment in Bandra West. {project} has {units} units at {price}. We'd be glad to give your team a private walkthrough, and we'll only contact clients you introduce with their agreement.
+
+Would a 20-minute briefing for your RMs suit you on [date]?
+
+{name} · {company}</div>
+      <div class="tpl-tools"><button class="btn primary" data-copy>Copy</button><button class="btn" data-mail>Open in email</button></div>
+
+      <h3 data-edit>4.3 LinkedIn note to an executive</h3>
+      <div class="tpl" data-edit>Hi [Name], I'm working on {project}, a {units}-unit redevelopment on {road}, Bandra West. We're holding a small preview on [date]. If that's of interest, I'd be happy to send the details, and if not, no follow-up from me.</div>
+      <div class="tpl-tools"><button class="btn primary" data-copy>Copy</button><a class="btn" href="https://www.linkedin.com/messaging/" target="_blank" rel="noopener">Open LinkedIn</a></div>
+
+      <h3 data-edit>4.4 Preview evening invitation</h3>
+      <div class="tpl" data-edit>You're invited to a private preview of {project}, Bandra West.
+[Date], [time], at [venue]. A walkthrough of the sample flat with the architect, then dinner.
+RSVP: {link}</div>
+      <div class="tpl-tools"><button class="btn primary" data-copy>Copy</button><button class="btn" data-wa>Share on WhatsApp</button></div>
+
+      <h3 data-edit>4.5 First reply to an enquiry (only after they enquire)</h3>
+      <div class="tpl" data-edit>Hi [Name], thanks for your interest in {project}. As you asked, the brochure and floor plans are attached. Would a site visit on [two options] work? Reply STOP at any time and we'll stop contacting you.</div>
+      <div class="tpl-tools"><button class="btn primary" data-copy>Copy</button><button class="btn" data-wa>Open WhatsApp</button></div>
+    </section>
+
+    <section class="card" id="form">
+      <h2 data-edit>5. Enquiry form and consent</h2>
+      <p data-edit><b>Fields:</b> name, email, mobile (optional), preferred contact method, unit size of interest, budget band, timeline, and how they heard about the project.</p>
+      <p data-edit><b>Consent text</b>, shown as a box they tick themselves rather than one ticked already:</p>
+      <div class="tpl" data-edit>I agree that {company} may contact me by my chosen method about {project}. I can withdraw this consent at any time by replying STOP or writing to [email].</div>
+      <div class="tpl-tools"><button class="btn primary" data-copy>Copy</button></div>
+    </section>
+
+    <section class="card" id="tracker">
+      <h2 data-edit>6. Lead tracker</h2>
+      <div class="tablewrap"><table data-edit>
+        <thead><tr><th>Column</th><th>What goes in it</th></tr></thead>
+        <tbody>
+          <tr><td>Lead ID</td><td>L-0001 and so on</td></tr>
+          <tr><td>Date</td><td>Date of the enquiry or introduction</td></tr>
+          <tr><td>Source</td><td>Member referral, broker name, RM, event, ad, LinkedIn</td></tr>
+          <tr><td>Consent</td><td>Yes or No, plus where the consent record is stored</td></tr>
+          <tr><td>Segment</td><td>One of the five segments in section 2</td></tr>
+          <tr><td>Unit interest</td><td>Size, floor, budget band</td></tr>
+          <tr><td>Stage</td><td>New → Contacted → Site visit → Negotiation → EOI or token → Booked, or Lost</td></tr>
+          <tr><td>Next action and date</td><td>One concrete next step</td></tr>
+          <tr><td>Owner</td><td>Who on the team is handling it</td></tr>
+          <tr><td>Notes</td><td>Objections, family decision-makers, financing</td></tr>
+        </tbody>
+      </table></div>
+      <div class="rowtools"><button class="btn" data-addrow>+ Add row</button><button class="btn" data-delrow>− Remove last row</button></div>
+    </section>
+
+    <section class="card" id="plan">
+      <h2 data-edit>7. First 30 days</h2>
+      <div class="progress"><span id="progressBar"></span></div>
+      <p class="lead" id="progressText"></p>
+      <div id="checks">
+        <label class="check"><input type="checkbox"><span class="t" data-edit><b>Week 1:</b> check the MahaRERA details on every piece of material.</span></label>
+        <label class="check"><input type="checkbox"><span class="t" data-edit><b>Week 1:</b> set up the enquiry form with the consent box.</span></label>
+        <label class="check"><input type="checkbox"><span class="t" data-edit><b>Week 1:</b> brief the society members about referrals.</span></label>
+        <label class="check"><input type="checkbox"><span class="t" data-edit><b>Week 2:</b> sign 3–5 channel partners and give each one the pack.</span></label>
+        <label class="check"><input type="checkbox"><span class="t" data-edit><b>Week 2:</b> book two briefings for private-bank RM teams.</span></label>
+        <label class="check"><input type="checkbox"><span class="t" data-edit><b>Week 3:</b> start the LinkedIn and Instagram ads, leading to the enquiry form.</span></label>
+        <label class="check"><input type="checkbox"><span class="t" data-edit><b>Week 3:</b> send invitations to the first preview evening.</span></label>
+        <label class="check"><input type="checkbox"><span class="t" data-edit><b>Week 4:</b> hold the preview evening and follow up with every guest within 24 hours.</span></label>
+        <label class="check"><input type="checkbox"><span class="t" data-edit><b>Week 4:</b> review leads and cost per site visit by channel.</span></label>
+      </div>
+      <div class="rowtools"><button class="btn" id="addTask">+ Add task</button></div>
+    </section>
+
+    <section class="card" id="measure">
+      <h2 data-edit>8. What to measure</h2>
+      <ul data-edit>
+        <li>Enquiries, site visits and bookings, by channel</li>
+        <li>Cost per site visit, and cost per booking</li>
+        <li>How long from enquiry to the first site visit, with a target under 7 days</li>
+        <li>How many opt-outs there are, and how fast they're handled</li>
+      </ul>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var KEY = 'punarvikas-playbook-v1';
+  var doc = document.getElementById('doc');
+  var original = doc.innerHTML;
+  var fields = {};
+  var editing = true;
+
+  function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 1800); }
+  function labelOf(k) { var i = document.querySelector('[data-field="' + k + '"]'); return i ? i.parentNode.firstChild.textContent.trim() : k; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // Templates keep their raw text (with {project} etc.) in data-raw; what you see has the blanks filled in.
+  function renderTemplates() {
+    doc.querySelectorAll('.tpl').forEach(function (el) {
+      if (!el.dataset.raw) el.dataset.raw = el.textContent;
+      el.innerHTML = esc(el.dataset.raw).replace(/\{(\w+)\}/g, function (m, k) {
+        var v = fields[k];
+        return '<span class="f' + (v ? ' filled' : '') + '" data-k="' + k + '" contenteditable="false">' + esc(v || '[' + labelOf(k) + ']') + '</span>';
+      });
+    });
+  }
+  // Read the template text back, turning filled-in values into {field} markers again.
+  function readTemplate(el) {
+    var clone = el.cloneNode(true);
+    clone.querySelectorAll('.f').forEach(function (s) { s.replaceWith('{' + s.dataset.k + '}'); });
+    clone.querySelectorAll('br').forEach(function (b) { b.replaceWith('\n'); });
+    clone.querySelectorAll('div,p').forEach(function (d) { d.prepend('\n'); });
+    return clone.textContent.replace(/^\n/, '');
+  }
+  function plainText(el) { return readTemplate(el).replace(/\{(\w+)\}/g, function (m, k) { return fields[k] || '[' + labelOf(k) + ']'; }); }
+
+  function setEditing(on) {
+    editing = on;
+    document.body.classList.toggle('editing', on);
+    doc.querySelectorAll('[data-edit]').forEach(function (el) { el.contentEditable = on ? 'true' : 'false'; });
+    var b = document.getElementById('editBtn'); b.textContent = on ? '✎ Editing on' : '✎ Editing off'; b.classList.toggle('on', on);
+  }
+
+  function updateProgress() {
+    var boxes = doc.querySelectorAll('#checks input'), done = 0;
+    boxes.forEach(function (c) { c.closest('.check').classList.toggle('done', c.checked); if (c.checked) done++; });
+    document.getElementById('progressBar').style.width = (boxes.length ? done / boxes.length * 100 : 0) + '%';
+    document.getElementById('progressText').textContent = done + ' of ' + boxes.length + ' tasks done';
+  }
+
+  var saveTimer;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      doc.querySelectorAll('.tpl').forEach(function (el) { el.dataset.raw = readTemplate(el); });
+      doc.querySelectorAll('#checks input').forEach(function (c) { c.toggleAttribute('checked', c.checked); });
+      try { localStorage.setItem(KEY, JSON.stringify({ html: doc.innerHTML, fields: fields })); document.getElementById('status').textContent = 'Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+      catch (e) { document.getElementById('status').textContent = 'Could not save in this browser'; }
+    }, 400);
+  }
+
+  function bindFields() {
+    document.querySelectorAll('[data-field]').forEach(function (inp) {
+      inp.value = fields[inp.dataset.field] || '';
+      inp.oninput = function () {
+        doc.querySelectorAll('.tpl').forEach(function (el) { el.dataset.raw = readTemplate(el); });
+        fields[inp.dataset.field] = inp.value.trim(); renderTemplates(); save();
+      };
+    });
+  }
+
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.html) { doc.innerHTML = s.html; fields = s.fields || {}; document.getElementById('status').textContent = 'Your saved edits are loaded'; } } catch (e) {}
+    renderTemplates(); bindFields(); setEditing(editing); updateProgress();
+  }
+
+  // Clicks: copy, email, WhatsApp, table rows, tasks
+  doc.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var tools = b.closest('.tpl-tools'), tpl = tools && tools.previousElementSibling;
+    if (b.hasAttribute('data-copy')) {
+      var text = plainText(tpl);
+      (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast('Copied'); }, function () {
+        var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Copied');
+      });
+    } else if (b.hasAttribute('data-mail')) {
+      var t = plainText(tpl), m = /^Subject: (.*)\n+/.exec(t);
+      location.href = 'mailto:?subject=' + encodeURIComponent(m ? m[1] : '') + '&body=' + encodeURIComponent(m ? t.slice(m[0].length) : t);
+    } else if (b.hasAttribute('data-wa')) {
+      window.open('https://wa.me/?text=' + encodeURIComponent(plainText(tpl)), '_blank', 'noopener');
+    } else if (b.hasAttribute('data-addrow')) {
+      var tb = b.closest('section').querySelector('tbody'), cols = tb.rows[0] ? tb.rows[0].cells.length : 2, tr = tb.insertRow();
+      for (var i = 0; i < cols; i++) tr.insertCell().textContent = i === 0 ? 'New' : '';
+      tr.cells[0].focus(); save();
+    } else if (b.hasAttribute('data-delrow')) {
+      var body = b.closest('section').querySelector('tbody');
+      if (body.rows.length > 1 && confirm('Remove the last row of this table?')) { body.deleteRow(-1); save(); }
+    } else if (b.id === 'addTask') {
+      var lab = document.createElement('label'); lab.className = 'check';
+      lab.innerHTML = '<input type="checkbox"><span class="t" data-edit>New task: click to describe it</span>';
+      document.getElementById('checks').appendChild(lab); setEditing(editing); updateProgress(); save();
+    }
+  });
+  doc.addEventListener('change', function (e) { if (e.target.matches('#checks input')) { updateProgress(); save(); } });
+  doc.addEventListener('input', save);
+  // Paste plain text only, so formatting from email or Word doesn't come along.
+  doc.addEventListener('paste', function (e) { if (!e.target.closest('[contenteditable="true"]')) return; e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text')); });
+  // Clicking a tick-box's text while editing shouldn't toggle it.
+  doc.addEventListener('click', function (e) { if (editing && e.target.closest('.check .t')) e.preventDefault(); }, true);
+
+  document.getElementById('editBtn').onclick = function () { setEditing(!editing); };
+  document.getElementById('resetBtn').onclick = function () {
+    if (!confirm('Undo all your edits and go back to the original playbook?')) return;
+    localStorage.removeItem(KEY); doc.innerHTML = original; fields = {}; load(); document.getElementById('status').textContent = 'Reset to the original'; toast('Reset');
+  };
+  document.getElementById('downloadBtn').onclick = function () {
+    save(); clearTimeout(saveTimer);
+    doc.querySelectorAll('.tpl').forEach(function (el) { el.dataset.raw = readTemplate(el); });
+    var copy = document.documentElement.cloneNode(true);
+    copy.querySelector('#doc').innerHTML = doc.innerHTML;
+    copy.querySelectorAll('[data-field]').forEach(function (inp) { inp.setAttribute('value', fields[inp.dataset.field] || ''); });
+    // Bake the filled-in fields into the downloaded page so it opens with them.
+    var s = copy.querySelector('script'); s.textContent = s.textContent.replace("var fields = {};", 'var fields = ' + JSON.stringify(fields).replace(/</g, '\\u003c') + ';');
+    var html = '<!DOCTYPE html>\n' + copy.outerHTML;
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    a.download = 'outreach-playbook-' + new Date().toISOString().slice(0, 10) + '.html'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('Downloaded');
+  };
+
+  // Highlight the section in view
+  var links = document.querySelectorAll('#toc a');
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id); }); });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+
+  load();
+})();
+</script>
+</body>
+</html>
